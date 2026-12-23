@@ -1,0 +1,19 @@
+groups:
+  - name: furniture
+    rules:
+      - alert: AppDown
+        expr: up{job="app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "МебельДом недоступен больше минуты"
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="app",status=~"5.."}[5m]))
+          / sum(rate(http_requests_total{job="app"}[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Доля ответов 5xx превышает 5% пять минут"
