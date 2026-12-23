@@ -9,6 +9,10 @@ describe('Срок изготовления', () => {
     expect(calcReadyHours(level)).toBe(hours);
   });
 
+  test('express → 168 ч', () => {
+    expect(calcReadyHours('express')).toBe(168);
+  });
+
   test('отклоняет неизвестную срочность', () => {
     expect(() => calcReadyHours('toString')).toThrow(RangeError);
   });
