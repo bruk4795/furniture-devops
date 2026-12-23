@@ -1,0 +1,21 @@
+{
+  "name": "furniture-devops",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "lint": "eslint src tests eslint.config.js",
+    "test": "npm run test:unit",
+    "test:unit": "jest --runInBand tests/unit",
+    "test:integration": "jest --runInBand tests/integration"
+  },
+  "dependencies": {
+    "pg": "8.23.1",
+    "prom-client": "15.1.3"
+  },
+  "devDependencies": {
+    "eslint": "9.39.4",
+    "jest": "30.5.2"
+  }
+}
