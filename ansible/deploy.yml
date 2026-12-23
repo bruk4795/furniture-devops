@@ -1,0 +1,110 @@
+---
+- name: Развернуть МебельДом из GHCR
+  hosts: local
+  gather_facts: true
+  vars_files:
+    - "{{ vault_file | default('secrets.yml') }}"
+  vars:
+    source_dir: "{{ playbook_dir }}/.."
+    deploy_dir: /opt/furniture
+    deploy_become: true
+    app_port: 3000
+    prometheus_port: 9090
+    grafana_port: 3001
+    image_tag: latest
+    app_image: "ghcr.io/{{ ghcr_user | lower }}/furniture-devops:{{ image_tag }}"
+
+  tasks:
+    - name: Проверить наличие Docker CLI
+      ansible.builtin.command: docker --version
+      register: docker_cli
+      changed_when: false
+      failed_when: false
+
+    - name: Проверить наличие плагина Compose
+      ansible.builtin.command: docker compose version
+      register: docker_compose
+      changed_when: false
+      failed_when: false
+
+    - name: Установить Docker и Compose при необходимости
+      when: docker_cli.rc != 0 or docker_compose.rc != 0
+      become: true
+      block:
+        - name: Проверить поддерживаемую ОС для установки
+          ansible.builtin.assert:
+            that: ansible_distribution == 'Ubuntu'
+            fail_msg: Для автоматической установки нужен Ubuntu. На macOS установите и запустите Docker Desktop.
+
+        - name: Установить Docker Engine и Compose v2 из пакетов Ubuntu
+          ansible.builtin.apt:
+            name:
+              - docker.io
+              - docker-compose-v2
+            state: present
+            update_cache: true
+            cache_valid_time: 3600
+
+        - name: Запустить Docker Engine
+          ansible.builtin.service:
+            name: docker
+            enabled: true
+            state: started
+
+    - name: Подготовить каталог развёртывания
+      ansible.builtin.file:
+        path: "{{ deploy_dir }}"
+        state: directory
+        owner: "{{ ansible_user_id }}"
+        mode: "0755"
+      become: "{{ deploy_become | bool }}"
+
+    - name: Скопировать Compose
+      ansible.builtin.copy:
+        src: "{{ source_dir }}/deploy/compose.yaml"
+        dest: "{{ deploy_dir }}/compose.yaml"
+        mode: "0644"
+
+    - name: Скопировать конфигурацию мониторинга
+      ansible.builtin.copy:
+        src: "{{ source_dir }}/monitoring/"
+        dest: "{{ deploy_dir }}/monitoring/"
+        directory_mode: "0755"
+        mode: "0644"
+
+    - name: Создать .env из Ansible Vault
+      ansible.builtin.template:
+        src: env.j2
+        dest: "{{ deploy_dir }}/.env"
+        mode: "0600"
+      no_log: true
+      diff: false
+
+    - name: Проверить доступ к Docker Engine
+      ansible.builtin.command: docker info
+      register: docker_access
+      failed_when: false
+      changed_when: false
+
+    - name: Получить текущий контекст Docker CLI
+      ansible.builtin.command: docker context show
+      register: docker_context
+      changed_when: false
+
+    - name: Запустить Compose и дождаться проверок здоровья
+      community.docker.docker_compose_v2:
+        project_src: "{{ deploy_dir }}"
+        cli_context: "{{ docker_context.stdout | trim if not lookup('ansible.builtin.env', 'DOCKER_HOST') else omit }}"
+        state: present
+        build: never
+        pull: missing
+        wait: true
+        wait_timeout: 180
+      become: "{{ docker_access.rc != 0 and ansible_system == 'Linux' }}"
+
+    - name: Проверить HTTP и соединение с PostgreSQL
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ app_port }}/health"
+        return_content: true
+      register: health
+      failed_when: health.status != 200 or health.json.db != 'up'
