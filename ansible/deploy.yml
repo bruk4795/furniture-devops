@@ -86,9 +86,15 @@
       failed_when: false
       changed_when: false
 
+    - name: Получить текущий контекст Docker CLI
+      ansible.builtin.command: docker context show
+      register: docker_context
+      changed_when: false
+
     - name: Запустить Compose и дождаться проверок здоровья
       community.docker.docker_compose_v2:
         project_src: "{{ deploy_dir }}"
+        cli_context: "{{ docker_context.stdout | trim if not lookup('ansible.builtin.env', 'DOCKER_HOST') else omit }}"
         state: present
         build: never
         pull: missing
