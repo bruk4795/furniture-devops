@@ -51,7 +51,8 @@ test('главная и health работают с PostgreSQL', async () => {
 
 test.each([
   ['standard', 720],
-  ['urgent', 336]
+  ['urgent', 336],
+  ['express', 168]
 ])('создаёт %s с собственным расчётом, читает и удаляет', async (urgency, hours) => {
   const response = await createOrder(urgency);
   expect(response.status).toBe(201);
