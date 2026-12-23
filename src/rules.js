@@ -1,4 +1,4 @@
-const READY_HOURS = Object.freeze({ standard: 720, urgent: 336 });
+const READY_HOURS = Object.freeze({ standard: 720, urgent: 336, express: 168 });
 
 function calcReadyHours(urgency) {
   if (typeof urgency !== 'string' || !Object.hasOwn(READY_HOURS, urgency)) {
