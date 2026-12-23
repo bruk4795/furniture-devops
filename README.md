@@ -70,9 +70,10 @@ docker compose -f compose.test.yaml down
 | Проверка конвейера | [PR #7](https://github.com/bruk4795/furniture-devops/pull/7), [первый запуск](https://github.com/bruk4795/furniture-devops/actions/runs/51270624634) |
 | Экспресс-заказ | [PR #8](https://github.com/bruk4795/furniture-devops/pull/8), [красный запуск](https://github.com/bruk4795/furniture-devops/actions/runs/51270958607), [зелёный запуск](https://github.com/bruk4795/furniture-devops/actions/runs/51271301145) |
 | Выпуск | [PR #9 в main](https://github.com/bruk4795/furniture-devops/pull/9), [PR #10 обратно в develop](https://github.com/bruk4795/furniture-devops/pull/10), [сборка релиза](https://github.com/bruk4795/furniture-devops/actions/runs/51271711356) |
+| Итоговая работа | [портфолио в develop](https://github.com/bruk4795/furniture-devops/pull/14), [финальный PR в main](https://github.com/bruk4795/furniture-devops/pull/15) |
 | GHCR | [furniture-devops](https://github.com/users/bruk4795/packages/container/package/furniture-devops) |
 | Docker Hub | [ismasaid/furniture-api](https://hub.docker.com/r/ismasaid/furniture-api/tags), теги `1.0` и `latest` |
-| Ansible | [PR #11](https://github.com/bruk4795/furniture-devops/pull/11), [контекст Docker Desktop](https://github.com/bruk4795/furniture-devops/pull/12), [проверка развёртывания](https://github.com/bruk4795/furniture-devops/actions/runs/51272526336) |
+| Ansible | [PR #11](https://github.com/bruk4795/furniture-devops/pull/11), [контекст Docker Desktop](https://github.com/bruk4795/furniture-devops/pull/12), [проверка развёртывания](https://github.com/bruk4795/furniture-devops/actions/runs/51273164491) |
 
 GitHub Actions запускает `lint` и затем `test` для PR и push в `main` и `develop`. Эти статусы обязательны для обеих веток, включая администратора. Job `build-and-push` запускается только после успешных тестов и push в `main`. GHCR получает Linux-образы для amd64 и arm64 с тегами `latest`, `sha-<полный SHA>` и `<полный SHA>`. Точный образ релиза:
 
