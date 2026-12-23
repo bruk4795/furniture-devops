@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+.env
+.env.*
+!.env.example
+ansible/.vault-pass
+ansible/vault.yml
+.DS_Store
+*.log
+ansible/*.retry
